@@ -13,19 +13,23 @@ Train sizes: A 10,500, B and C 15,750. Test sizes: A 2,250, B and C 3,375. Class
 ## Repository structure
 
 ```
-data/                                  A/, B/, C/ each with train.csv and test.csv
+data/                                 A/, B/, C/ each with train.csv and test.csv
 member1_baseline_bow_lr_tfidf/         Naive Bayes baseline, Count BoW + LR, TF-IDF + LR
-member2_word2vec/                      Word2Vec (mean pooling) + LR
-member3_10_features_lr_comp/           10 engineered features + LR, ablations, error analysis
+member2_word2vec/                     Word2Vec (mean pooling) + LR
+member3_10_features_lr_comp/          10 engineered features + LR, ablations, error analysis
+requirements.txt                      Shared dependencies for all implementations
+README.md                             Project documentation
 ```
 
 ## Setup
 
-Python 3.10 or newer is recommended. From the repository root:
+Python 3.12 is recommended. From the repository root install
+the required dependencies for all three implementations::
 
 ```
-python -m pip install numpy pandas scipy "scikit-learn>=1.3" "nltk>=3.9" gensim
+python -m pip install -r requirements.txt
 ```
+
 
 NLTK data is downloaded automatically on the first run (an internet connection is needed once). To download it by hand:
 
@@ -56,15 +60,32 @@ The written analysis is in `challenge_analysis.txt` and `five_mistakes_MN.txt`.
 
 `word2vec_model.py` holds the `Word2VecLR` class (tokenize, train Word2Vec, mean-pool the word vectors, then Logistic Regression).
 
+To train and evaluate the final models, run from the repository root:
+
 ```
 cd member2_word2vec
-python word2vec_experiments.py     # configuration search on an 80/20 split of train
-python train_word2vec_lr.py        # final models: train on all of train, evaluate on test
+python train_word2vec_lr.py
 ```
 
-Both scripts read `datasets/data/<challenge>/train.csv`. In this repository the data is in `data/`. Either run them from a folder that contains `datasets/data/`, or change `datasets/data/` to `../data/` in both scripts.
+To reproduce the configuration experiments (optional):
 
-Outputs: `predictions_{A,B,C}.csv`, `word2vec_test_results.csv`, the experiment results CSV and the misclassified-examples CSV.
+```
+python word2vec_experiments.py
+```
+
+The experiments use a stratified 80/20 training-validation split.
+The best configurations are selected based on validation macro-F1.
+The final models are trained on the entire training set and
+evaluated on the corresponding test set.
+
+Both scripts use the shared `data/` directory located in the
+repository root.
+
+Outputs:
+- `predictions_{A,B,C}.csv`
+- `word2vec_test_results.csv`
+- `word2vec_misclassified_examples.csv`
+- `word2vec_validation_results.csv` (configuration experiments)
 
 Selected configurations (CBOW, `min_count=5`, stopwords kept, contractions not expanded):
 - A: `vector_size=300`, `window=3`, `epochs=20`
